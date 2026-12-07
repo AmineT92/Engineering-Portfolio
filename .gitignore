@@ -1,0 +1,4 @@
+# binaires compilés
+01-memkit/m0
+*.o
+*.out
