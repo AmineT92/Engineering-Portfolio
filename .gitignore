@@ -2,3 +2,4 @@
 01-memkit/m0
 *.o
 *.out
+01-memkit/test_bump

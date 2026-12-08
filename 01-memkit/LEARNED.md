@@ -24,3 +24,8 @@ int main(){
     free(h); -> liberation des 16 octetes alloue dans le heap pour h 
     return 0; -> libere l et h
 }
+
+## M1 — Bump allocator
+
+Conception d'un malloc "artisanal" : on réserve un tableau de 1 Mo, et on le découpe en blocs dont la taille est arrondie au multiple de 16 octets supérieur (pour l'alignement), qu'on donne à qui le demande. Un curseur(offset) avance à chaque allocation. On ne peut pas libérer un bloc seul : seulement tout d'un coup avec mk_reset(). Neanmoins le free est impossible car les octets ou sont stocke les variables ne sont pas garder par la machine donc je n'ai aucune information.
+
