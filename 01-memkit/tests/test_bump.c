@@ -24,5 +24,20 @@ int main(void) {
     assert(s2 == big + 32);        // s2 est juste après : le reste a été réutilisé
     (void)garde;
     printf("Test Passed\n");
+
+    mk_reset();
+    char *i = mk_malloc(32);
+    char *b = mk_malloc(32);
+    char *c = mk_malloc(32);
+    char *d = mk_malloc(32);
+    char *garde2 = mk_malloc(16);   // empêche c d'être le dernier bloc
+    mk_free(i);
+    mk_free(c);
+    mk_free(d);
+    mk_free(b);
+    char *gros = mk_malloc(128);   
+    assert(gros == b);             // gros prend le début du bloc i
+    (void)garde2;
+    printf("Test Passed\n");
     return 0;
 }

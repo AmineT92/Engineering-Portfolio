@@ -25,15 +25,6 @@ void *mk_malloc(size_t n) {
                 rest->free = 1;
                 h->size = n;
             }
-
-
-
-
-
-
-
-
-
             h->free = 0;
             return (void *)(h + 1);
         }
@@ -55,6 +46,16 @@ void mk_free(void *p) {
     }
     header_t *h = (header_t *)p - 1;
     h->free = 1;
+
+    header_t *nxt = (header_t *)((char *)h + sizeof(header_t) + h->size);
+    while ((char *)nxt < heap + offset) {
+        if (nxt->free) { //si le prochain libre on
+            h->size += sizeof(header_t) + nxt->size;
+            nxt = (header_t *)((char *)h + sizeof(header_t) + h->size);
+        } else {
+            break;
+        }
+    }
 }
 
 void mk_reset(void) {
