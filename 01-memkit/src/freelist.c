@@ -3,28 +3,49 @@
 #define HEAP_SIZE (1024 * 1024)
 
 typedef struct header {
-    size_t size;   
-    size_t free;   
+    size_t size;   // taille des données (multiple de 16)
+    size_t free;   // 1 = libre, 0 = occupé
 } header_t;
 
 static _Alignas(16) char heap[HEAP_SIZE];
 static size_t offset = 0;
 
-void *mk_malloc(size_t n) { 
-    if(n > HEAP_SIZE){
+void *mk_malloc(size_t n) {
+    if (n > HEAP_SIZE) {
         return NULL;
     }
-    n = (n+15) & ~(size_t)15;
-    if(n + sizeof(header_t) > HEAP_SIZE - offset){
+    n = (n + 15) & ~(size_t)15;
+
+    // 1. First-fit : réutiliser le premier bloc libre assez grand
+    char *cur = heap;
+    while (cur < heap + offset) {
+        header_t *h = (header_t *)cur;
+        if (h->free && h->size >= n) {
+            h->free = 0;
+            return (void *)(h + 1);
+        }
+        cur += sizeof(header_t) + h->size;
+    }
+
+    // 2. Sinon : créer un nouveau bloc à la fin
+    if (n + sizeof(header_t) > HEAP_SIZE - offset) {
         return NULL;
     }
-    header_t* h = (header_t*)&heap[offset];
-    h-> size = n;
-    h-> free = 0;
+    header_t *h = (header_t *)&heap[offset];
+    h->size = n;
+    h->free = 0;
     offset += sizeof(header_t) + n;
-    return (void*)(h+1);
+    return (void *)(h + 1);
 }
 
-void mk_reset() {
+void mk_free(void *p) {
+    if (p == NULL) {
+        return;
+    }
+    header_t *h = (header_t *)p - 1;
+    h->free = 1;
+}
+
+void mk_reset(void) {
     offset = 0;
 }
