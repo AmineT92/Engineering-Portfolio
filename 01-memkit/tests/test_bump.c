@@ -13,5 +13,16 @@ int main(void) {
     char *y = mk_malloc(16);   // ← on redemande la même taille
     assert(x == y);             // ← on vérifie que l'adresse est la même
     printf("x = %p\ny = %p\n", (void *)x, (void *)y);
+    mk_reset();
+    printf("After reset:\n");   
+    char *big   = mk_malloc(1000);
+    char *garde = mk_malloc(16);   // empêche big d'être le dernier bloc
+    mk_free(big);
+    char *s1 = mk_malloc(16);
+    char *s2 = mk_malloc(16);
+    assert(s1 == big);             // s1 prend le début du gros bloc
+    assert(s2 == big + 32);        // s2 est juste après : le reste a été réutilisé
+    (void)garde;
+    printf("Test Passed\n");
     return 0;
 }
