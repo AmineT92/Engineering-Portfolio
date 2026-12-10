@@ -3,3 +3,4 @@
 *.o
 *.out
 01-memkit/test_bump
+01-memkit/test_free
